@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Pacifica Lookup - remote (HTTP-hosted) MCP server, v2.
+ * Pacifica Lookup - remote (HTTP-hosted) MCP server, v2.2.
  * Reachable over the public internet so Claude Mobile, claude.ai, and
  * Claude Desktop can all use it as a Custom Connector.
  *
@@ -38,10 +38,19 @@
  * Tools - reference/utility:
  *   pacifica_search_docs, pacifica_read_doc (cite-able official docs),
  *   pacifica_get_status (status.pacifica.fi), pacifica_convert_time
+ * Tools - Arbitrum / EVM accounts (read-only JSON-RPC to a public Arbitrum node, no keys):
+ *   pacifica_check_arbitrum_tx (is this tx a valid Pacifica deposit? would it be credited?),
+ *   pacifica_get_arbitrum_wallet_balances (ETH, native USDC, USDC.e, allowance to the bridge)
+ *
+ * Addresses: every address argument accepts a Solana (base58) address OR an EVM 0x address.
+ * 0x addresses are validated (0x + 40 hex) and lower-cased before they are sent to Pacifica.
  *
  * Optional environment variables (all have safe defaults):
  *   PACIFICA_API_KEY   - sent as the PF-API-KEY header (rate-limit tier only)
  *   PACIFICA_API_BASE, DOCS_BASE_URL, STATUS_BASE_URL - override hosts (testing)
+ *   ARBITRUM_RPC_URL / ARBITRUM_SEPOLIA_RPC_URL - JSON-RPC endpoints for the Arbitrum tools
+ *     (default: the public arb1.arbitrum.io/rpc and sepolia-rollup.arbitrum.io/rpc)
+ *   PACIFICA_ARB_BRIDGE / PACIFICA_ARB_TOKEN (and ..._TESTNET_...) - contract addresses, if Pacifica changes them
  */
 
 const express = require('express');
@@ -549,14 +558,429 @@ async function fetchStatus(section) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Arbitrum (EVM accounts) - read-only on-chain lookups                */
+/* ------------------------------------------------------------------ */
+/*
+ * Pacifica's Arbitrum launch (Dec 2026): EVM accounts (0x...) deposit by calling
+ *   deposit(address asset, uint256 amount, address recipient, bytes memo)
+ * on the PcfaBridge contract with native USDC. Pacifica's REST API has no Arbitrum deposit
+ * endpoint, so "where is my deposit?" is answered from the chain itself. These tools only
+ * READ public chain data over JSON-RPC (eth_getTransactionByHash, eth_getTransactionReceipt,
+ * eth_blockNumber, eth_getBlockByNumber, eth_chainId, eth_getBalance, eth_call). No keys, no signing.
+ *
+ * Addresses/constants below come from docs.pacifica.fi (EVM Signing -> On-chain Arbitrum deposits).
+ * They can be overridden with environment variables if Pacifica ever changes them.
+ */
+
+const ARB_NETWORKS = {
+  mainnet: {
+    key: 'mainnet',
+    label: 'Arbitrum One (mainnet)',
+    chainId: 42161,
+    rpc: process.env.ARBITRUM_RPC_URL || 'https://arb1.arbitrum.io/rpc',
+    explorer: 'https://arbiscan.io',
+    bridge: (process.env.PACIFICA_ARB_BRIDGE || '0xA549288dd12DEda8c209E1bAe3752EDB6aC900B4').toLowerCase(),
+    token: (process.env.PACIFICA_ARB_TOKEN || '0xaf88d065e77c8cC2239327C5EDb3A432268e5831').toLowerCase(),
+    tokenSymbol: 'USDC',
+    // Tokens people commonly send by mistake. Only used to LABEL them; they are never accepted.
+    wrongTokens: { '0xff970a61a04b1ca14834a43f5de4533ebddb5cc8': 'USDC.e (bridged USDC)' }
+  },
+  testnet: {
+    key: 'testnet',
+    label: 'Arbitrum Sepolia (testnet)',
+    chainId: 421614,
+    rpc: process.env.ARBITRUM_SEPOLIA_RPC_URL || 'https://sepolia-rollup.arbitrum.io/rpc',
+    explorer: 'https://sepolia.arbiscan.io',
+    bridge: (process.env.PACIFICA_ARB_TESTNET_BRIDGE || '0xf1EbAe01a80Cde42a9a13b3C14AbC9bc30ce7a7B').toLowerCase(),
+    token: (process.env.PACIFICA_ARB_TESTNET_TOKEN || '0x0B7557838aCE0c0F2A9bCe24B005248C1f3505EB').toLowerCase(),
+    tokenSymbol: 'USDP',
+    wrongTokens: {}
+  }
+};
+const ARB_DECIMALS = 6;
+const ARB_MIN_UNITS = 10n * 10n ** BigInt(ARB_DECIMALS); // 10 USDC
+const ARB_CREDIT_BLOCKS = 20; // docs: deposits credit after 20 blocks (about 5 seconds on Arbitrum One)
+
+const SEL_DEPOSIT = '0x5143a9fe'; // deposit(address,uint256,address,bytes)
+const SEL_TRANSFER = '0xa9059cbb'; // transfer(address,uint256)
+const SEL_TRANSFER_FROM = '0x23b872dd'; // transferFrom(address,address,uint256)
+const SEL_APPROVE = '0x095ea7b3'; // approve(address,uint256)
+const SEL_BALANCE_OF = '0x70a08231'; // balanceOf(address)
+const SEL_ALLOWANCE = '0xdd62ed3e'; // allowance(address,address)
+const TOPIC_TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'; // Transfer(address,address,uint256)
+
+const EVM_ADDRESS_RE = /^0[xX][0-9a-fA-F]{40}$/;
+const EVM_TXHASH_RE = /^0[xX][0-9a-fA-F]{64}$/;
+
+// Normalises an address argument: trims; any 0x address must be 0x + 40 hex and is lower-cased
+// (Pacifica returns and signs EVM addresses in lowercase). Solana (base58) addresses never start
+// with "0" (it is not in the base58 alphabet) and are passed through untouched.
+function normaliseAddressArgs(args) {
+  if (!args || typeof args.address !== 'string') return args;
+  let a = args.address.trim();
+  if (/^0x/i.test(a)) {
+    if (!EVM_ADDRESS_RE.test(a)) {
+      throw new Error(
+        `"${a}" is not a valid EVM address: a Pacifica EVM (Arbitrum) account is 0x followed by exactly 40 hex characters (42 characters in total). Ask the user to copy it again from their wallet.`
+      );
+    }
+    a = a.toLowerCase();
+  }
+  return a === args.address ? args : { ...args, address: a };
+}
+
+function httpPostJson(url, bodyObj, { timeoutMs = 15000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const lib = url.startsWith('https:') ? https : http;
+    const payload = JSON.stringify(bodyObj);
+    const u = new URL(url);
+    const req = lib.request(
+      {
+        method: 'POST',
+        hostname: u.hostname,
+        port: u.port || undefined,
+        path: u.pathname + u.search,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Content-Length': Buffer.byteLength(payload), 'User-Agent': 'pacifica-lookup-mcp/2.2' }
+      },
+      (res) => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (c) => {
+          body += c;
+          if (body.length > 2_000_000) req.destroy(new Error('RPC response too large'));
+        });
+        res.on('end', () => resolve({ status: res.statusCode, body }));
+      }
+    );
+    req.setTimeout(timeoutMs, () => req.destroy(new Error(`Arbitrum RPC timed out after ${timeoutMs / 1000}s`)));
+    req.on('error', reject);
+    req.write(payload);
+    req.end();
+  });
+}
+
+let rpcId = 0;
+async function arbRpc(net, method, params) {
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await httpPostJson(net.rpc, { jsonrpc: '2.0', id: ++rpcId, method, params });
+      if (res.status === 429) throw Object.assign(new Error('The public Arbitrum RPC is rate limiting this server (HTTP 429). Wait a minute and try again, or ask the operator to set ARBITRUM_RPC_URL to a dedicated RPC endpoint.'), { final: true });
+      let json;
+      try {
+        json = JSON.parse(res.body);
+      } catch (_) {
+        throw new Error(`Arbitrum RPC returned HTTP ${res.status} with unexpected data: ${String(res.body).slice(0, 200)}`);
+      }
+      if (json.error) throw Object.assign(new Error(`Arbitrum RPC error for ${method}: ${json.error.message || JSON.stringify(json.error)}`), { final: true });
+      return json.result;
+    } catch (e) {
+      lastErr = e;
+      if (e.final) break;
+    }
+  }
+  throw lastErr;
+}
+
+const hexToBig = (h) => (typeof h === 'string' && /^0x[0-9a-fA-F]*$/.test(h) && h.length > 2 ? BigInt(h) : 0n);
+const lc = (s) => (typeof s === 'string' ? s.toLowerCase() : s);
+
+function formatUnits(big, decimals = ARB_DECIMALS) {
+  const neg = big < 0n;
+  let v = neg ? -big : big;
+  const base = 10n ** BigInt(decimals);
+  const whole = v / base;
+  let frac = (v % base).toString().padStart(decimals, '0').replace(/0+$/, '');
+  return (neg ? '-' : '') + whole.toString() + (frac ? '.' + frac : '');
+}
+
+const word = (data, i) => data.slice(i * 64, (i + 1) * 64);
+function wordToAddress(w) {
+  if (!/^0{24}[0-9a-fA-F]{40}$/.test(w || '')) return null;
+  return '0x' + w.slice(24).toLowerCase();
+}
+
+// calldata = "0x" + 4-byte selector + ABI words
+function decodeCalldata(input) {
+  const sel = typeof input === 'string' && input.length >= 10 ? input.slice(0, 10).toLowerCase() : '0x';
+  const data = typeof input === 'string' ? input.slice(10) : '';
+  const out = { selector: sel };
+  if (sel === SEL_DEPOSIT) {
+    out.method = 'deposit(address asset, uint256 amount, address recipient, bytes memo)';
+    if (data.length < 64 * 4) return { ...out, malformed: true };
+    out.asset = wordToAddress(word(data, 0));
+    out.amountUnits = BigInt('0x' + word(data, 1));
+    out.recipient = wordToAddress(word(data, 2));
+    let memo = '0x';
+    try {
+      const off = Number(BigInt('0x' + word(data, 3))) * 2;
+      const lenWord = data.slice(off, off + 64);
+      const len = lenWord.length === 64 ? Number(BigInt('0x' + lenWord)) * 2 : 0;
+      memo = '0x' + data.slice(off + 64, off + 64 + Math.min(len, 256));
+      out.memoBytes = len / 2;
+    } catch (_) {
+      out.malformed = true;
+    }
+    out.memo = memo;
+    if (!out.asset || !out.recipient) out.malformed = true;
+  } else if (sel === SEL_TRANSFER) {
+    out.method = 'transfer(address to, uint256 amount)';
+    if (data.length < 64 * 2) return { ...out, malformed: true };
+    out.to = wordToAddress(word(data, 0));
+    out.amountUnits = BigInt('0x' + word(data, 1));
+  } else if (sel === SEL_TRANSFER_FROM) {
+    out.method = 'transferFrom(address from, address to, uint256 amount)';
+    if (data.length < 64 * 3) return { ...out, malformed: true };
+    out.from = wordToAddress(word(data, 0));
+    out.to = wordToAddress(word(data, 1));
+    out.amountUnits = BigInt('0x' + word(data, 2));
+  } else if (sel === SEL_APPROVE) {
+    out.method = 'approve(address spender, uint256 amount)';
+    if (data.length < 64 * 2) return { ...out, malformed: true };
+    out.spender = wordToAddress(word(data, 0));
+    out.amountUnits = BigInt('0x' + word(data, 1));
+  } else {
+    out.method = sel === '0x' ? '(plain value transfer / no calldata)' : `unknown function ${sel}`;
+  }
+  return out;
+}
+
+function parseTransferLogs(receipt) {
+  const out = [];
+  for (const l of (receipt && receipt.logs) || []) {
+    if (!l || !Array.isArray(l.topics) || l.topics.length !== 3 || lc(l.topics[0]) !== TOPIC_TRANSFER) continue; // 3 topics = ERC-20 (ERC-721 has 4)
+    out.push({
+      token: lc(l.address),
+      from: '0x' + String(l.topics[1]).slice(26).toLowerCase(),
+      to: '0x' + String(l.topics[2]).slice(26).toLowerCase(),
+      amountUnits: hexToBig(l.data)
+    });
+  }
+  return out;
+}
+
+function tokenLabel(net, addr) {
+  const a = lc(addr);
+  if (a === net.token) return `${net.tokenSymbol} (the token Pacifica accepts)`;
+  if (net.wrongTokens[a]) return `${net.wrongTokens[a]} - NOT accepted`;
+  return 'unknown token - NOT accepted';
+}
+
+async function checkArbitrumTx(args) {
+  const net = ARB_NETWORKS[args.network || 'mainnet'];
+  const hash = args.tx_hash.toLowerCase();
+  const expected = args.expected_account ? args.expected_account.toLowerCase() : null;
+  const explorerUrl = `${net.explorer}/tx/${hash}`;
+  const base = { network: net.label, chain_id: net.chainId, tx_hash: hash, explorer_url: explorerUrl, pacifica_bridge: net.bridge, accepted_token: `${net.tokenSymbol} ${net.token}` };
+
+  const [chainIdHex, tx, receipt] = await Promise.all([arbRpc(net, 'eth_chainId', []), arbRpc(net, 'eth_getTransactionByHash', [hash]), arbRpc(net, 'eth_getTransactionReceipt', [hash])]);
+  if (Number(hexToBig(chainIdHex)) !== net.chainId) {
+    throw new Error(`The configured RPC for ${net.label} answered with chain id ${Number(hexToBig(chainIdHex))}, expected ${net.chainId}. Ask the operator to fix ARBITRUM_RPC_URL / ARBITRUM_SEPOLIA_RPC_URL.`);
+  }
+
+  if (!tx) {
+    return {
+      ...base,
+      verdict: 'not_found',
+      credited_by_pacifica: false,
+      summary: `No transaction with this hash exists on ${net.label} (as seen by the RPC).`,
+      what_to_check: [
+        'Hash typed/copied incompletely? It must be 0x + 64 hex characters.',
+        'Sent on a different network (Ethereum, Base, Solana, Arbitrum Nova...)? Only Arbitrum One is supported. A Solana signature is not an Arbitrum hash.',
+        'Just broadcast? Wait a few seconds and look again; if it never shows on Arbiscan the wallet never sent it.'
+      ]
+    };
+  }
+
+  const dec = decodeCalldata(tx.input);
+  const to = lc(tx.to);
+  const result = {
+    ...base,
+    from: lc(tx.from),
+    to: to || null,
+    to_label: to === net.bridge ? 'PcfaBridge (Pacifica deposit contract)' : to === net.token ? `${net.tokenSymbol} token contract` : to && net.wrongTokens[to] ? `${net.wrongTokens[to]} token contract` : 'other contract/address',
+    method: dec.method,
+    native_value_wei: hexToBig(tx.value).toString()
+  };
+
+  if (!receipt) {
+    return { ...result, verdict: 'pending', credited_by_pacifica: false, summary: 'The transaction was broadcast but is not mined yet (no receipt). Nothing has moved. Ask the user to wait and check again.' };
+  }
+
+  const blockNumber = Number(hexToBig(receipt.blockNumber));
+  const latest = Number(hexToBig(await arbRpc(net, 'eth_blockNumber', [])));
+  const confirmations = Math.max(0, latest - blockNumber + 1);
+  let blockTime = null;
+  try {
+    const blk = await arbRpc(net, 'eth_getBlockByNumber', [receipt.blockNumber, false]);
+    if (blk && blk.timestamp) blockTime = new Date(Number(hexToBig(blk.timestamp)) * 1000).toISOString();
+  } catch (_) {
+    /* block time is optional */
+  }
+  const transfers = parseTransferLogs(receipt);
+  Object.assign(result, {
+    status: receipt.status === '0x1' ? 'success' : 'reverted',
+    block_number: blockNumber,
+    block_time_utc: blockTime,
+    confirmations,
+    credit_threshold_blocks: ARB_CREDIT_BLOCKS,
+    token_transfers: transfers.map((t) => ({ token: t.token, token_label: tokenLabel(net, t.token), from: t.from, to: t.to, amount: formatUnits(t.amountUnits), to_is_pacifica_bridge: t.to === net.bridge }))
+  });
+  if (dec.amountUnits !== undefined) result.decoded_amount = formatUnits(dec.amountUnits);
+  if (dec.selector === SEL_DEPOSIT && !dec.malformed) result.decoded_deposit = { asset: dec.asset, asset_label: tokenLabel(net, dec.asset), amount: formatUnits(dec.amountUnits), recipient: dec.recipient, memo: dec.memo, memo_bytes: dec.memoBytes };
+
+  const verify = 'Confirm on the Pacifica side with pacifica_get_balance_history (include_trades=false) for the recipient account: a credited deposit shows as event_type "deposit" (or "deposit_release" if it was held) at about this time.';
+
+  // ---- reverted
+  if (receipt.status !== '0x1') {
+    return { ...result, verdict: 'failed_onchain', credited_by_pacifica: false, summary: 'The transaction was mined but REVERTED on-chain. No USDC left the wallet (only the gas fee was spent), and nothing was or will be credited. Common causes: approval missing/too small, balance too low, wrong token, amount below the bridge minimum. Open the Arbiscan link for the revert reason.', next_step: 'The user can fix the cause and send a new deposit through the Pacifica app. Nothing to recover.' };
+  }
+
+  // ---- USDC leaving the bridge = a withdrawal payout (a batch can pay several accounts)
+  const payouts = transfers.filter((t) => t.from === net.bridge && t.token === net.token);
+  if (payouts.length && dec.selector !== SEL_DEPOSIT) {
+    const list = payouts.map((t) => `${formatUnits(t.amountUnits)} ${net.tokenSymbol} to ${t.to}`).join('; ');
+    let mine = '';
+    if (expected) {
+      const hit = payouts.filter((t) => t.to === expected);
+      result.payout_to_expected_account = hit.length ? hit.map((t) => formatUnits(t.amountUnits)) : false;
+      mine = hit.length ? ` It includes a payment of ${hit.map((t) => formatUnits(t.amountUnits)).join(' + ')} ${net.tokenSymbol} to the account the user asked about (${expected}).` : ` It does NOT include a payment to the account the user asked about (${expected}).`;
+    }
+    return { ...result, verdict: 'bridge_payout', credited_by_pacifica: false, summary: `${net.tokenSymbol} left the Pacifica bridge in this transaction: ${list}. That is what a Pacifica withdrawal payout looks like (one batch can pay several accounts); it is not a deposit.${mine}`, next_step: 'Compare with pacifica_get_withdrawal_history for that account: the payout should equal the requested amount minus the 1 USDC withdrawal fee, to the same address as the account. If the payout is on-chain but the user cannot see it, have them check the right wallet and network (Arbitrum One) and the USDC token list in their wallet.' };
+  }
+
+  // ---- calls to the bridge
+  if (to === net.bridge) {
+    if (dec.selector !== SEL_DEPOSIT) {
+      return { ...result, verdict: 'bridge_other_call', credited_by_pacifica: false, summary: `The transaction called the Pacifica bridge but not the deposit function (${dec.method}). It is not a normal deposit, so do not assume it was credited.`, next_step: 'Escalate to Pacifica with the Arbiscan link if the user expected a credit.' };
+    }
+    if (dec.malformed) {
+      return { ...result, verdict: 'bridge_deposit_unreadable', credited_by_pacifica: null, summary: 'This is a call to the bridge deposit function but its arguments could not be decoded. Read it on Arbiscan (Input Data) before answering.', next_step: 'Escalate to Pacifica with the Arbiscan link.' };
+    }
+    const flags = [];
+    if (expected && dec.recipient !== expected) flags.push(`recipient_mismatch: the deposit names ${dec.recipient} as recipient, not the account the user is asking about (${expected}). The funds belong to the recipient account.`);
+    if (!transfers.some((t) => t.token === dec.asset && t.to === net.bridge && t.amountUnits === dec.amountUnits)) flags.push('no_matching_token_transfer: the receipt has no ERC-20 Transfer of this amount into the bridge, so the deposit may not have moved tokens. Read the logs on Arbiscan.');
+    if (dec.memo && dec.memo !== '0x') flags.push(`non_empty_memo: memo is ${dec.memo} (the docs say to use "0x").`);
+    if (hexToBig(tx.value) > 0n) flags.push('native_eth_attached: the transaction also sent ETH to the bridge (the docs say 0 ETH).');
+    result.flags = flags;
+    if (dec.asset !== net.token) {
+      return { ...result, verdict: 'deposit_wrong_token', credited_by_pacifica: false, summary: `The deposit used ${tokenLabel(net, dec.asset)} instead of native ${net.tokenSymbol}. Pacifica does not credit other tokens (including bridged USDC.e).`, next_step: 'Do not promise recovery. Escalate to Pacifica with the Arbiscan link; only Pacifica can say whether anything can be done.' };
+    }
+    if (dec.amountUnits < ARB_MIN_UNITS) {
+      return { ...result, verdict: 'deposit_below_minimum', credited_by_pacifica: false, summary: `The deposit is ${formatUnits(dec.amountUnits)} ${net.tokenSymbol}, below the 10 ${net.tokenSymbol} minimum, so it is NOT credited. It stays in the bridge. Each bridge deposit is judged separately: a second transfer does NOT top it up.`, next_step: 'Do not promise recovery. Escalate to Pacifica with the Arbiscan link if the user wants it looked at.' };
+    }
+    if (confirmations < ARB_CREDIT_BLOCKS) {
+      return { ...result, verdict: 'deposit_confirming', credited_by_pacifica: false, summary: `A valid deposit of ${formatUnits(dec.amountUnits)} ${net.tokenSymbol} to ${dec.recipient}, mined in block ${blockNumber}, but only ${confirmations} of ${ARB_CREDIT_BLOCKS} blocks have passed. Pacifica credits after about ${ARB_CREDIT_BLOCKS} blocks (about 5 seconds on Arbitrum One).`, next_step: 'Ask the user to wait a minute, then check the balance history again.' };
+    }
+    return { ...result, verdict: 'deposit_should_be_credited', credited_by_pacifica: null, summary: `A valid deposit of ${formatUnits(dec.amountUnits)} ${net.tokenSymbol} to ${dec.recipient} in block ${blockNumber} (${confirmations} blocks ago). By the documented rules it should be credited to that account.`, next_step: verify + ' If it is not there after a few minutes, escalate to Pacifica with the Arbiscan link, the recipient address and the amount. (The Closed Beta equity cap can hold a deposit in pending_balance.)' };
+  }
+
+  // ---- calls to a token contract (direct transfer / approval)
+  const isOurToken = to === net.token;
+  const isWrongKnown = !!(to && net.wrongTokens[to]);
+  if (isOurToken || isWrongKnown) {
+    if (dec.selector === SEL_APPROVE) {
+      return { ...result, verdict: 'approval_only', credited_by_pacifica: false, summary: `This is only a token APPROVAL (spender ${dec.spender}${dec.spender === net.bridge ? ', the Pacifica bridge' : ''}, allowance ${dec.amountUnits >= 2n ** 255n ? 'unlimited' : formatUnits(dec.amountUnits)}). An approval moves no funds and is not a deposit. The user still has to send the deposit transaction.`, next_step: 'Ask the user to complete the deposit from the Pacifica app.' };
+    }
+    if ((dec.selector === SEL_TRANSFER && dec.to === net.bridge) || (dec.selector === SEL_TRANSFER_FROM && dec.to === net.bridge)) {
+      return { ...result, verdict: 'direct_transfer_to_bridge', credited_by_pacifica: false, summary: `The user sent ${formatUnits(dec.amountUnits)} of ${tokenLabel(net, to)} straight to the bridge address with a plain token transfer, not through the Pacifica deposit flow. Pacifica does NOT credit direct ERC-20 transfers to the bridge.`, next_step: 'Do not promise recovery. Escalate to Pacifica with the Arbiscan link, the sender wallet and the amount; only Pacifica can say whether anything can be done.' };
+    }
+    return { ...result, verdict: 'token_transfer_not_to_bridge', credited_by_pacifica: false, summary: `A call to the ${net.tokenSymbol}/token contract (${dec.method}) that does not send anything to the Pacifica bridge. It is not a Pacifica deposit.`, next_step: 'Ask the user which transaction they meant.' };
+  }
+
+  // ---- somewhere else
+  const intoBridge = transfers.filter((t) => t.to === net.bridge);
+  if (intoBridge.length) {
+    return { ...result, verdict: 'indirect_deposit_unverified', credited_by_pacifica: null, summary: `The transaction went through another contract (${to}), and the receipt shows tokens moving into the Pacifica bridge. Which Pacifica account (recipient) was named cannot be read from the top-level call. It may be a smart-contract wallet, a router or a bridge UI.`, next_step: 'Open the "Logs" and "Internal Txns" tabs on Arbiscan to see the deposit call and its recipient, then ' + verify.charAt(0).toLowerCase() + verify.slice(1) };
+  }
+  return { ...result, verdict: 'not_a_pacifica_deposit', credited_by_pacifica: false, summary: 'This transaction does not involve the Pacifica bridge or the USDC token transfer into it. It is not a Pacifica deposit.', next_step: 'Ask the user to check which transaction they meant to share.' };
+}
+
+async function arbWalletBalances(args) {
+  const net = ARB_NETWORKS[args.network || 'mainnet'];
+  const addr = args.address.toLowerCase();
+  const pad = (a) => a.slice(2).padStart(64, '0');
+  const callBalance = async (token) => hexToBig(await arbRpc(net, 'eth_call', [{ to: token, data: SEL_BALANCE_OF + pad(addr) }, 'latest']));
+  const [chainIdHex, ethWei, tokenBal, allowance] = await Promise.all([
+    arbRpc(net, 'eth_chainId', []),
+    arbRpc(net, 'eth_getBalance', [addr, 'latest']),
+    callBalance(net.token),
+    arbRpc(net, 'eth_call', [{ to: net.token, data: SEL_ALLOWANCE + pad(addr) + pad(net.bridge) }, 'latest']).then(hexToBig)
+  ]);
+  if (Number(hexToBig(chainIdHex)) !== net.chainId) {
+    throw new Error(`The configured RPC for ${net.label} answered with chain id ${Number(hexToBig(chainIdHex))}, expected ${net.chainId}. Ask the operator to fix ARBITRUM_RPC_URL / ARBITRUM_SEPOLIA_RPC_URL.`);
+  }
+  const wrong = [];
+  for (const [t, label] of Object.entries(net.wrongTokens)) {
+    const bal = await callBalance(t);
+    wrong.push({ token: t, label, balance: formatUnits(bal), accepted_by_pacifica: false });
+  }
+  const unlimited = allowance >= 2n ** 255n;
+  return {
+    network: net.label,
+    chain_id: net.chainId,
+    wallet: addr,
+    explorer_url: `${net.explorer}/address/${addr}`,
+    eth_for_gas: formatUnits(hexToBig(ethWei), 18),
+    accepted_token: { symbol: net.tokenSymbol, address: net.token, balance: formatUnits(tokenBal) },
+    other_tokens_seen: wrong,
+    allowance_to_pacifica_bridge: unlimited ? 'unlimited' : formatUnits(allowance),
+    notes: [
+      `Only native ${net.tokenSymbol} on ${net.label} can be deposited. Bridged USDC.e, USDT, ETH and other tokens/networks are not credited.`,
+      'The minimum deposit is 10 USDC. The deposit needs an ERC-20 approval for the bridge first (allowance_to_pacifica_bridge) and a little ETH for gas.',
+      'This shows the wallet only. It says nothing about the Pacifica account balance: use pacifica_get_account for that.'
+    ]
+  };
+}
+
+function registerArbitrumTools(server) {
+  const def = ({ name, title, description, shape, run }) => {
+    server.registerTool(name, { title, description, inputSchema: shape }, async (args) => {
+      try {
+        return ok(await run(args || {}));
+      } catch (err) {
+        return fail(err.message);
+      }
+    });
+  };
+  const networkArg = z.enum(['mainnet', 'testnet']).optional().describe('mainnet = Arbitrum One (default). testnet = Arbitrum Sepolia.');
+
+  def({
+    name: 'pacifica_check_arbitrum_tx',
+    title: 'Check an Arbitrum deposit transaction',
+    description:
+      'Read an Arbitrum transaction hash from the chain and say whether it is a valid Pacifica deposit, using Pacifica\'s documented rules: it must call deposit(...) on the PcfaBridge contract with NATIVE USDC, at least 10 USDC, and succeed on-chain; credit comes after about 20 blocks (about 5 s). Returns a verdict (deposit_should_be_credited, deposit_confirming, deposit_below_minimum, deposit_wrong_token, direct_transfer_to_bridge, approval_only, failed_onchain, pending, not_found, indirect_deposit_unverified, bridge_other_call, bridge_payout, not_a_pacifica_deposit, token_transfer_not_to_bridge), the decoded amount/recipient/token, confirmations and the Arbiscan link. Use it for EVM-account "my Arbitrum deposit has not arrived" tickets, together with pacifica_get_balance_history for the recipient. It also recognises a withdrawal PAYOUT transaction (USDC leaving the bridge) and, with expected_account, says whether the account was paid. It reads the chain only; it cannot see Pacifica\'s own ledger. Pass expected_account to flag a recipient mismatch.',
+    shape: {
+      tx_hash: z.string().regex(EVM_TXHASH_RE, 'tx_hash must be 0x followed by exactly 64 hex characters (an Arbitrum transaction hash, not a Solana signature)').describe('Arbitrum transaction hash, 0x + 64 hex characters'),
+      network: networkArg,
+      expected_account: z.string().regex(EVM_ADDRESS_RE, 'expected_account must be a 0x EVM address (42 characters)').optional().describe('The Pacifica EVM account the user says should have been credited (0x...). Used only to flag a recipient mismatch.')
+    },
+    run: checkArbitrumTx
+  });
+
+  def({
+    name: 'pacifica_get_arbitrum_wallet_balances',
+    title: 'Get an EVM wallet\'s Arbitrum balances',
+    description:
+      'Read a 0x wallet\'s on-chain balances on Arbitrum: ETH for gas, native USDC (the only token Pacifica accepts), bridged USDC.e if it holds any (NOT accepted), and its ERC-20 allowance to the Pacifica bridge (a deposit needs an approval first). Use it for "I cannot deposit / my deposit reverted / I have USDC but it does not work" tickets. Shows the wallet only, not the Pacifica account balance (use pacifica_get_account for that).',
+    shape: {
+      address: z.string().regex(EVM_ADDRESS_RE, 'address must be a 0x EVM address (42 characters)').describe('EVM wallet address, 0x + 40 hex characters'),
+      network: networkArg
+    },
+    run: arbWalletBalances
+  });
+}
+
+/* ------------------------------------------------------------------ */
 /* Tool definitions                                                    */
 /* ------------------------------------------------------------------ */
 
 const KLINE_INTERVALS = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '8h', '12h', '1d'];
 
+const ADDR_DESC = 'Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically.';
 const addr = (required = true) => {
-  const s = z.string().describe('Solana wallet address of the Pacifica account - a main account OR a subaccount address (both work)');
-  return required ? s : z.string().optional().describe('Solana wallet address of the Pacifica account (main account or subaccount)');
+  const s = z.string().describe(ADDR_DESC);
+  return required ? s : z.string().optional().describe(ADDR_DESC);
 };
 const timeArg = (what) => z.union([z.number(), z.string()]).optional().describe(`${what}. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z`);
 const cursorArg = z.string().optional().describe("Pagination cursor: pass the previous response's next_cursor to get the next page");
@@ -578,7 +1002,7 @@ function registerTools(server) {
   const def = ({ name, title, description, shape = {}, run }) => {
     server.registerTool(name, { title, description, inputSchema: shape }, async (args) => {
       try {
-        return ok(await run(args || {}));
+        return ok(await run(normaliseAddressArgs(args || {})));
       } catch (err) {
         if (err instanceof ApiError && err.status === 429) return fail(rateLimitMessage(err.rate));
         return fail(err.message);
@@ -772,7 +1196,7 @@ function registerTools(server) {
   paged(
     'pacifica_get_deposit_history',
     'Get Pacifica USDC deposit history',
-    'Get an account\'s USDC/perp-account deposit history (amount, transaction_id, created_at). For spot-asset deposits use pacifica_get_spot_deposit_history.',
+    'Get an account\'s USDC/perp-account deposit history (amount, transaction_id, created_at). For spot-asset deposits use pacifica_get_spot_deposit_history. For an EVM (0x) account the deposit arrived through the Arbitrum bridge: its transaction is an Arbitrum 0x hash - check it with pacifica_check_arbitrum_tx, and also look at pacifica_get_balance_history (event_type deposit / deposit_release), which the docs name as where credited Arbitrum deposits appear.',
     '/account/deposit/history',
     {},
     null,
@@ -782,7 +1206,7 @@ function registerTools(server) {
   paged(
     'pacifica_get_withdrawal_history',
     'Get Pacifica USDC withdrawal history',
-    'Get an account\'s completed USDC/perp-account withdrawals (amount, batch_nonce, transaction_id, created_at). For still-processing ones use pacifica_get_pending_withdrawals. For spot assets use pacifica_get_spot_withdraw_history.',
+    'Get an account\'s completed USDC/perp-account withdrawals (amount, batch_nonce, transaction_id, created_at). For still-processing ones use pacifica_get_pending_withdrawals. For spot assets use pacifica_get_spot_withdraw_history. Withdrawals pay out in USDC on the account\'s own network (Solana accounts -> Solana, 0x accounts -> Arbitrum One to the same address); there are no cross-chain withdrawals. For an Arbitrum payout, check the transaction_id on Arbiscan.',
     '/account/withdraw/history',
     {},
     null,
@@ -934,7 +1358,7 @@ function registerTools(server) {
   paged(
     'pacifica_get_spot_deposit_history',
     'Get Pacifica spot deposit history',
-    'Get an account\'s spot-asset deposit history (symbol, amount, transaction_id, created_at).',
+    'Get an account\'s spot-asset deposit history (symbol, amount, transaction_id, created_at). On-chain spot deposits are Solana-only (EVM accounts get HTTP 400).',
     '/account/spot_asset/deposit/history',
     {},
     null,
@@ -944,7 +1368,7 @@ function registerTools(server) {
   paged(
     'pacifica_get_spot_withdraw_history',
     'Get Pacifica spot withdrawal history',
-    'Get an account\'s completed spot-asset withdrawals (symbol, amount, batch_nonce, transaction_id, created_at). For still-pending ones use pacifica_get_spot_withdraw_pending.',
+    'Get an account\'s completed spot-asset withdrawals (symbol, amount, batch_nonce, transaction_id, created_at). For still-pending ones use pacifica_get_spot_withdraw_pending. On-chain spot withdrawals are Solana-only (EVM accounts get HTTP 400).',
     '/account/spot_asset/withdraw/history',
     {},
     null,
@@ -976,7 +1400,7 @@ function registerTools(server) {
     name: 'pacifica_get_bridge_info',
     title: 'Get Pacifica spot bridge parameters',
     description:
-      'Bridge parameters for spot assets: minimum_deposit, withdrawal_fee, bridge_program, mint, decimals. Pass symbol for one asset, or omit for all. Answers "what is the minimum deposit / withdrawal fee for X".',
+      'Bridge parameters for SOLANA spot assets: minimum_deposit, withdrawal_fee, bridge_program, mint, decimals. Pass symbol for one asset, or omit for all. Answers "what is the minimum deposit / withdrawal fee for X". It does NOT cover Arbitrum: the API has no Arbitrum bridge endpoint (see the docs page EVM Signing -> On-chain Arbitrum deposits, or use pacifica_check_arbitrum_tx for a specific transaction). On-chain spot asset deposits/withdrawals are Solana-only; EVM accounts get HTTP 400 there but can still trade spot with USDC.',
     shape: { symbol: z.string().optional().describe('Spot asset symbol, e.g. SOL. Omit for all assets') },
     run: async (a) =>
       (await apiGet(a.symbol ? `/spot_assets/bridge/parameters/${encodeURIComponent(a.symbol)}` : '/spot_assets/bridge/info', {})).json
@@ -1220,8 +1644,9 @@ function registerTools(server) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: 'pacifica-account-lookup', version: '2.1.0' });
+  const server = new McpServer({ name: 'pacifica-account-lookup', version: '2.2.0' });
   registerTools(server);
+  registerArbitrumTools(server);
   return server;
 }
 
