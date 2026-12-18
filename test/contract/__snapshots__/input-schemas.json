@@ -1,0 +1,1119 @@
+{
+  "pacifica_check_arbitrum_tx": {
+    "type": "object",
+    "properties": {
+      "tx_hash": {
+        "type": "string",
+        "pattern": "^0[xX][0-9a-fA-F]{64}$",
+        "description": "Arbitrum transaction hash, 0x + 64 hex characters"
+      },
+      "network": {
+        "description": "mainnet = Arbitrum One (default). testnet = Arbitrum Sepolia.",
+        "type": "string",
+        "enum": [
+          "mainnet",
+          "testnet"
+        ]
+      },
+      "expected_account": {
+        "description": "The Pacifica EVM account the user says should have been credited (0x...). Used only to flag a recipient mismatch.",
+        "type": "string",
+        "pattern": "^0[xX][0-9a-fA-F]{40}$"
+      }
+    },
+    "required": [
+      "tx_hash"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_convert_time": {
+    "type": "object",
+    "properties": {
+      "values": {
+        "minItems": 1,
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "description": "One or more timestamps to convert"
+      }
+    },
+    "required": [
+      "values"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_account": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "full": {
+        "description": "true = also include print_order_equity and total_account_equity (default false)",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_account_funding_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_account_loan": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_account_settings": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_aggregated_funding_rates": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_arbitrum_wallet_balances": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "pattern": "^0[xX][0-9a-fA-F]{40}$",
+        "description": "EVM wallet address, 0x + 40 hex characters"
+      },
+      "network": {
+        "description": "mainnet = Arbitrum One (default). testnet = Arbitrum Sepolia.",
+        "type": "string",
+        "enum": [
+          "mainnet",
+          "testnet"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_balance_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "include_trades": {
+        "description": "true = include trade, funding and liquidation events (full ledger). Default false (only deposits, withdrawals, transfers, payouts)",
+        "type": "boolean"
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_bridge_info": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "description": "Spot asset symbol, e.g. SOL. Omit for all assets",
+        "type": "string"
+      }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_deposit_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_equity_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "time_range": {
+        "type": "string",
+        "enum": [
+          "1d",
+          "7d",
+          "14d",
+          "30d",
+          "all"
+        ],
+        "description": "REQUIRED. Time window of history: 1d, 7d, 14d, 30d or all"
+      },
+      "start_time": {
+        "description": "Optional start of window. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Optional end of window. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "limit": {
+        "description": "Max records per request (default 100 data points). A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "required": [
+      "address",
+      "time_range"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_fees": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_funding_rate_history": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "description": "Market symbol (case-sensitive)"
+      },
+      "limit": {
+        "description": "Max records per request (1-4000). A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4000
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      }
+    },
+    "required": [
+      "symbol"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_klines": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "description": "Market symbol, e.g. BTC (case-sensitive)"
+      },
+      "interval": {
+        "type": "string",
+        "enum": [
+          "1m",
+          "3m",
+          "5m",
+          "15m",
+          "30m",
+          "1h",
+          "2h",
+          "4h",
+          "8h",
+          "12h",
+          "1d"
+        ],
+        "description": "Candle interval; use 1m for trigger-time investigations"
+      },
+      "start_time": {
+        "description": "Start of window. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "End of window (defaults to now). ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "symbol",
+      "interval",
+      "start_time"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_loan_pool": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_mark_price_klines": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "description": "Market symbol, e.g. BTC (case-sensitive)"
+      },
+      "interval": {
+        "type": "string",
+        "enum": [
+          "1m",
+          "3m",
+          "5m",
+          "15m",
+          "30m",
+          "1h",
+          "2h",
+          "4h",
+          "8h",
+          "12h",
+          "1d"
+        ],
+        "description": "Candle interval; use 1m for trigger-time investigations"
+      },
+      "start_time": {
+        "description": "Start of window. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "End of window (defaults to now). ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "limit": {
+        "description": "Max records per request of candles. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "symbol",
+      "interval",
+      "start_time"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_market_info": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_open_orders": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_order_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_order_history_by_id": {
+    "type": "object",
+    "properties": {
+      "order_id": {
+        "description": "The order_id to look up",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "order_id"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_order_history_records": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request (1-100). A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_order_strategies": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "enum": [
+          "open",
+          "history",
+          "by_id",
+          "timeline"
+        ],
+        "description": "open | history | by_id | timeline"
+      },
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "strategy_id": {
+        "description": "Strategy UUID. Required for view=\"by_id\" and view=\"timeline\"",
+        "type": "string"
+      },
+      "type": {
+        "description": "open/history only: return only this strategy type",
+        "type": "string",
+        "enum": [
+          "oco",
+          "conditional",
+          "trailing_stop",
+          "auto_chase",
+          "swarm",
+          "trigger_swarm",
+          "twap"
+        ]
+      },
+      "limit": {
+        "description": "open/history only: max strategies per request (1-500, default 100)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+      },
+      "offset": {
+        "description": "open/history only: number of strategies to skip (default 0)",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "view",
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_orderbook": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "description": "Market symbol, e.g. BTC (case-sensitive)"
+      },
+      "agg_level": {
+        "description": "Price aggregation level (default 1)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "symbol"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_payout_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_pending_withdrawals": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_position_liquidation_prices": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "symbol": {
+        "description": "Filter to one market symbol",
+        "type": "string"
+      },
+      "is_isolated": {
+        "description": "Only isolated-margin positions (true) or cross (false)",
+        "type": "boolean"
+      },
+      "min_liq_price": {
+        "description": "Minimum liquidation price filter",
+        "type": "number"
+      },
+      "max_liq_price": {
+        "description": "Maximum liquidation price filter",
+        "type": "number"
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_positions": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_prices": {
+    "type": "object",
+    "properties": {},
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_recent_trades": {
+    "type": "object",
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "description": "Market symbol, e.g. BTC (case-sensitive)"
+      }
+    },
+    "required": [
+      "symbol"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_spot_assets": {
+    "type": "object",
+    "properties": {
+      "include_inactive": {
+        "description": "Include inactive assets (default false)",
+        "type": "boolean"
+      },
+      "collateral_enabled_only": {
+        "description": "Only assets enabled as collateral (default false)",
+        "type": "boolean"
+      }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_spot_balance_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "symbol": {
+        "description": "Spot asset symbol, e.g. SOL (omit for all assets)",
+        "type": "string"
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_spot_deposit_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_spot_withdraw_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_spot_withdraw_pending": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_status": {
+    "type": "object",
+    "properties": {
+      "section": {
+        "description": "Default \"current\"",
+        "type": "string",
+        "enum": [
+          "current",
+          "incidents",
+          "maintenance"
+        ]
+      }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_trade_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "symbol": {
+        "description": "Only fills for this market symbol",
+        "type": "string"
+      },
+      "builder_code": {
+        "description": "Only fills placed with this builder code",
+        "type": "string"
+      },
+      "start_time": {
+        "description": "Start of window (max 30-day range with end_time). ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "End of window (max 30-day range with start_time). ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "limit": {
+        "description": "Max records per request (1-4000). A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4000
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_twap_orders": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "enum": [
+          "open",
+          "history",
+          "by_id",
+          "records_open",
+          "records_history"
+        ],
+        "description": "open | history | by_id (TWAP orders only)  or  records_open | records_history (TWAP orders AND TWAP strategies merged)"
+      },
+      "address": {
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically.",
+        "type": "string"
+      },
+      "order_id": {
+        "description": "Required for view=\"by_id\"",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "limit": {
+        "description": "Max records per request (1-4000). A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 4000
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "required": [
+      "view"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_vaults": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically.",
+        "type": "string"
+      }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_get_withdrawal_history": {
+    "type": "object",
+    "properties": {
+      "address": {
+        "type": "string",
+        "description": "Wallet address of the Pacifica account: a Solana address (base58) for Solana accounts, or a 0x address (42 characters) for EVM/Arbitrum accounts. Main account OR subaccount both work. 0x addresses are lower-cased automatically."
+      },
+      "limit": {
+        "description": "Max records per request. A larger limit is cheaper than many pages",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "cursor": {
+        "description": "Pagination cursor: pass the previous response's next_cursor to get the next page",
+        "type": "string"
+      },
+      "max_pages": {
+        "description": "Auto-follow next_cursor for up to this many pages and return the rows combined (default 1, max 5). Pages use rate-limit credits shared by everyone using this connector, so prefer a larger limit",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "start_time": {
+        "description": "Only rows at/after this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "end_time": {
+        "description": "Only rows at/before this time. ms epoch or ISO-8601 string such as 2026-08-12T12:30:00Z",
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "required": [
+      "address"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_read_doc": {
+    "type": "object",
+    "properties": {
+      "path_or_url": {
+        "type": "string",
+        "description": "A docs.pacifica.fi URL or path, e.g. /trading-on-pacifica/liquidations"
+      },
+      "offset": {
+        "description": "Character offset to start from (default 0)",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "max_chars": {
+        "description": "Max characters to return (default 12000)",
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 30000
+      }
+    },
+    "required": [
+      "path_or_url"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "pacifica_search_docs": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 2,
+        "description": "What to look for, e.g. \"why was I liquidated\" or \"TWAP order slippage\""
+      },
+      "limit": {
+        "description": "Number of pages to return (default 5)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}
