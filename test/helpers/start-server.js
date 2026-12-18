@@ -66,6 +66,7 @@ async function startServer(env = {}, { readyPattern = /listening on port/i, time
     url: `http://127.0.0.1:${port}`,
     port,
     output: () => output,
+    isRunning: () => child.exitCode === null && child.signalCode === null,
     async stop() {
       if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
       await exited;
