@@ -1658,6 +1658,55 @@ function buildServer() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Version reporting                                                   */
+/* ------------------------------------------------------------------ */
+
+// Public: GET /version returns only {service, commit, started_at}, enough to confirm which
+// commit is deployed. Private: the startup log also records the Node.js version and the
+// dependency versions actually loaded. Nothing here reads any other environment variable.
+const nodeFs = require('node:fs');
+const nodePath = require('node:path');
+
+const SERVICE_NAME = 'pacifica-lookup';
+const STARTED_AT = new Date().toISOString();
+// Render sets RENDER_GIT_COMMIT to the deployed commit SHA. Anything else becomes "unknown".
+const DEPLOYED_COMMIT = /^[0-9a-f]{7,40}$/i.test(process.env.RENDER_GIT_COMMIT || '')
+  ? process.env.RENDER_GIT_COMMIT.toLowerCase()
+  : 'unknown';
+
+// Version of the package that `entry` actually resolves to, found by walking up from the
+// resolved file to the package.json whose name matches. Returns "unknown" on any failure.
+function loadedVersion(entry, packageName) {
+  try {
+    let dir = nodePath.dirname(require.resolve(entry));
+    for (let i = 0; i < 12; i++) {
+      const file = nodePath.join(dir, 'package.json');
+      if (nodeFs.existsSync(file)) {
+        const pkg = JSON.parse(nodeFs.readFileSync(file, 'utf8'));
+        if (pkg.name === packageName && /^[0-9A-Za-z.+-]{1,64}$/.test(String(pkg.version))) return pkg.version;
+      }
+      const parent = nodePath.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+  } catch {
+    // fall through
+  }
+  return 'unknown';
+}
+
+function startupVersionLine() {
+  const versions = {
+    node: process.version,
+    sdk: loadedVersion('@modelcontextprotocol/sdk/server/mcp.js', '@modelcontextprotocol/sdk'),
+    express: loadedVersion('express', 'express'),
+    zod: loadedVersion('zod', 'zod')
+  };
+  return `[startup] service=${SERVICE_NAME} commit=${DEPLOYED_COMMIT} ` +
+    Object.entries(versions).map(([k, v]) => `${k}=${v}`).join(' ');
+}
+
+/* ------------------------------------------------------------------ */
 /* HTTP server (stateless MCP endpoint)                                */
 /* ------------------------------------------------------------------ */
 
@@ -1694,9 +1743,15 @@ app.get('/', (req, res) => {
   res.send('Pacifica Lookup MCP server is running. Point your MCP client at /mcp');
 });
 
+app.get('/version', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ service: SERVICE_NAME, commit: DEPLOYED_COMMIT, started_at: STARTED_AT });
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Pacifica lookup MCP server listening on port ${PORT}`);
+  console.log(startupVersionLine());
   // Warm the docs index in the background so the first docs search is fast.
   getDocsIndex().catch((e) => console.error('Docs warm-up failed (will retry on demand):', e.message));
 });
