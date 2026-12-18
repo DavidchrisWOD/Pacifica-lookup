@@ -9,7 +9,8 @@ module.exports = {
   sourceFiles: ['server.js'],
 
   // Modules the server's own code may require. Relative paths ('./lib/...') are always allowed.
-  allowedRequires: ['express', 'zod', 'http', 'https', 'url', 'crypto', 'node:http', 'node:https', 'node:url', 'node:crypto'],
+  allowedRequires: ['express', 'zod', 'http', 'https', 'url', 'crypto', 'node:http', 'node:https', 'node:url', 'node:crypto', 'node:fs', 'node:path'],
+  // node:fs and node:path are used only to read installed package.json files for the startup version log.
   allowedRequirePrefixes: ['@modelcontextprotocol/sdk/'],
 
   // Supplementary source scan: the only function allowed to send a non-GET HTTP request.
