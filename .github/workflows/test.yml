@@ -41,10 +41,10 @@ jobs:
           node --version
           npm --version
 
-      # No lockfile is committed yet, so this mirrors Render's build command.
-      # PF-0d adds package-lock.json and switches this step to `npm ci`.
+      # Install exactly the reviewed versions from package-lock.json.
+      # (Render runs `npm install`, which also follows the committed lockfile.)
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Show resolved key dependencies
         run: npm ls @modelcontextprotocol/sdk express zod || true
