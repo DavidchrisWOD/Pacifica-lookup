@@ -1,0 +1,79 @@
+# Runs the full test suite and reports the result.
+#
+# Advisory only: this workflow never blocks a push or a merge, and no branch
+# protection rule requires it. Direct commits to main from the GitHub web editor
+# remain possible; their result appears as a tick or cross on the commit.
+
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same Node release as Render (verified 18 Dec 2026), and therefore the same
+      # bundled npm, unless Render installs npm separately.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+
+      - name: Show tool versions
+        run: |
+          node --version
+          npm --version
+
+      # No lockfile is committed yet, so this mirrors Render's build command.
+      # PF-0d adds package-lock.json and switches this step to `npm ci`.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Show resolved key dependencies
+        run: npm ls @modelcontextprotocol/sdk express zod || true
+
+      - name: Run tests
+        run: |
+          set -o pipefail
+          npm run test:ci 2>&1 | tee test-output.txt
+
+      - name: Write summary
+        if: always()
+        run: |
+          {
+            echo "## Test results"
+            echo
+            echo '```'
+            grep -E '^# (tests|suites|pass|fail|cancelled|skipped|todo|duration_ms)' test-output.txt || echo "no test output"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Write failure details
+        if: failure()
+        run: |
+          {
+            echo "## Failing tests"
+            echo
+            echo "Each block shows the failing test name, then the expected and actual values."
+            echo
+            echo '```'
+            grep -E -A 30 '^\s*not ok ' test-output.txt | head -400 || echo "see the Run tests step log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
