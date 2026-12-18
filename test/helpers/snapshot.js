@@ -18,12 +18,12 @@ const path = require('node:path');
 
 const SNAPSHOT_DIR = path.resolve(__dirname, '..', 'contract', '__snapshots__');
 
-function matchSnapshot(name, actual) {
-  const file = path.join(SNAPSHOT_DIR, `${name}.json`);
+function matchSnapshot(name, actual, { dir = SNAPSHOT_DIR } = {}) {
+  const file = path.join(dir, `${name}.json`);
   const serialised = JSON.stringify(actual, null, 2) + '\n';
 
   if (process.env.UPDATE_SNAPSHOTS === '1') {
-    fs.mkdirSync(SNAPSHOT_DIR, { recursive: true });
+    fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(file, serialised);
     return;
   }

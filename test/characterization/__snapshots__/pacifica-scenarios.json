@@ -1,0 +1,289 @@
+{
+  "error-400-json": {
+    "tool": "pacifica_get_account",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account",
+        "cursor": null
+      }
+    ],
+    "isError": false,
+    "output": {
+      "success": false,
+      "data": null,
+      "error": "Invalid address.",
+      "code": 400,
+      "error_id": "malformed_request"
+    }
+  },
+  "error-502-html": {
+    "tool": "pacifica_get_account",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account",
+        "cursor": null
+      }
+    ],
+    "isError": true,
+    "output": "Error: Pacifica API returned HTTP 502 with unexpected (non-JSON) data: <html>Bad gateway</html>"
+  },
+  "rate-limited-first-page": {
+    "tool": "pacifica_get_account",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account",
+        "cursor": null
+      }
+    ],
+    "isError": true,
+    "output": "Error: Pacifica rate limit hit (HTTP 429). This connector shares one 100-credit-per-60-seconds budget across everyone using it. Credits refill in about 45s. Then retry - and prefer a larger \"limit\" over many pages."
+  },
+  "rate-limited-second-page": {
+    "tool": "pacifica_get_deposit_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-02T00:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": "p2"
+      }
+    ],
+    "isError": false,
+    "output": {
+      "success": true,
+      "data": [
+        {
+          "amount": "10",
+          "transaction_id": "synthetic",
+          "created_at": 1796155200000
+        },
+        {
+          "amount": "10",
+          "transaction_id": "synthetic",
+          "created_at": 1796119200000
+        }
+      ],
+      "pages_fetched": 1,
+      "rows_scanned": 2,
+      "stopped_because": "rate_limited",
+      "date_filter": {
+        "start_time_ms": 1796083200000,
+        "end_time_ms": 1796169600000,
+        "note": "Applied locally after fetching - this endpoint has no server-side date filter."
+      },
+      "has_more": true,
+      "next_cursor": "p2",
+      "rate_limit": {
+        "remaining_credits": 0,
+        "resets_in_seconds": 30
+      }
+    }
+  },
+  "low-credits-stop": {
+    "tool": "pacifica_get_deposit_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-02T00:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": null
+      }
+    ],
+    "isError": false,
+    "output": {
+      "success": true,
+      "data": [
+        {
+          "amount": "10",
+          "transaction_id": "synthetic",
+          "created_at": 1796155200000
+        },
+        {
+          "amount": "10",
+          "transaction_id": "synthetic",
+          "created_at": 1796119200000
+        }
+      ],
+      "pages_fetched": 1,
+      "rows_scanned": 2,
+      "stopped_because": "low_rate_limit_credits",
+      "date_filter": {
+        "start_time_ms": 1796083200000,
+        "end_time_ms": 1796169600000,
+        "note": "Applied locally after fetching - this endpoint has no server-side date filter."
+      },
+      "has_more": true,
+      "next_cursor": "p2",
+      "rate_limit": {
+        "remaining_credits": 15,
+        "resets_in_seconds": 30
+      }
+    }
+  },
+  "empty-but-incomplete": {
+    "tool": "pacifica_get_deposit_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-02T00:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": null
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": "c30"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": "c20"
+      }
+    ],
+    "isError": false,
+    "output": {
+      "success": true,
+      "data": [],
+      "pages_fetched": 3,
+      "rows_scanned": 6,
+      "stopped_because": "max_pages_reached",
+      "date_filter": {
+        "start_time_ms": 1796083200000,
+        "end_time_ms": 1796169600000,
+        "note": "Applied locally after fetching - this endpoint has no server-side date filter."
+      },
+      "has_more": true,
+      "next_cursor": "c10"
+    }
+  },
+  "early-stop-unordered": {
+    "tool": "pacifica_get_deposit_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-02T00:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": null
+      }
+    ],
+    "isError": false,
+    "output": {
+      "success": true,
+      "data": [
+        {
+          "amount": "10",
+          "transaction_id": "synthetic",
+          "created_at": 1796101200000
+        },
+        {
+          "amount": "10",
+          "transaction_id": "synthetic",
+          "created_at": 1796094000000
+        }
+      ],
+      "pages_fetched": 1,
+      "rows_scanned": 3,
+      "stopped_because": "reached_start_time",
+      "date_filter": {
+        "start_time_ms": 1796083200000,
+        "end_time_ms": 1796169600000,
+        "note": "Applied locally after fetching - this endpoint has no server-side date filter."
+      }
+    }
+  },
+  "non-numeric-timestamps": {
+    "tool": "pacifica_get_deposit_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-02T00:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "cursor": null
+      }
+    ],
+    "isError": false,
+    "output": {
+      "success": true,
+      "data": [
+        {
+          "amount": "10",
+          "transaction_id": "synthetic",
+          "created_at": 1796086800000
+        },
+        {
+          "amount": "77",
+          "transaction_id": "synthetic",
+          "created_at": "2026-11-01T00:00:00Z"
+        },
+        {
+          "amount": "78",
+          "transaction_id": "synthetic",
+          "created_at": null
+        }
+      ],
+      "pages_fetched": 1,
+      "rows_scanned": 3,
+      "stopped_because": "end_of_data",
+      "date_filter": {
+        "start_time_ms": 1796083200000,
+        "end_time_ms": 1796169600000,
+        "note": "Applied locally after fetching - this endpoint has no server-side date filter."
+      }
+    }
+  },
+  "redirect-cross-origin": {
+    "tool": "pacifica_get_prices",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/info/prices",
+        "cursor": null
+      }
+    ],
+    "isError": false,
+    "output": {
+      "success": true,
+      "data": [],
+      "error": null,
+      "code": null
+    }
+  }
+}
