@@ -44,31 +44,83 @@ async function startServer(env = {}, { readyPattern = /listening on port/i, time
 
   const exited = new Promise((resolve) => child.once('exit', resolve));
 
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error(`server did not start within ${timeoutMs} ms. Output:\n${output}`)),
-      timeoutMs
-    );
-    const check = () => {
-      if (readyPattern.test(output)) {
+  async function terminateChild() {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    let forceTimer;
+    try {
+      child.kill('SIGTERM');
+    } catch {
+      return;
+    }
+    try {
+      await Promise.race([
+        exited,
+        new Promise((resolve) => {
+          forceTimer = setTimeout(() => {
+            if (child.exitCode === null && child.signalCode === null) {
+              try {
+                child.kill('SIGKILL');
+              } catch {
+                // process already exited
+              }
+            }
+            resolve();
+          }, 3000);
+          if (typeof forceTimer.unref === 'function') forceTimer.unref();
+        })
+      ]);
+    } finally {
+      if (forceTimer) clearTimeout(forceTimer);
+    }
+    await exited;
+  }
+
+  try {
+    await new Promise((resolve, reject) => {
+      const cleanup = () => {
         clearTimeout(timer);
-        resolve();
-      }
-    };
-    child.stdout.on('data', check);
-    child.once('exit', (code) => {
-      clearTimeout(timer);
-      reject(new Error(`server exited early with code ${code}. Output:\n${output}`));
+        child.stdout.off('data', check);
+        child.off('exit', onExit);
+        child.off('error', onError);
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        const err = new Error(`server did not start within ${timeoutMs} ms. Output:\n${output}`);
+        err.childPid = child.pid;
+        reject(err);
+      }, timeoutMs);
+      const check = () => {
+        if (readyPattern.test(output)) {
+          cleanup();
+          resolve();
+        }
+      };
+      const onExit = (code, signal) => {
+        cleanup();
+        const err = new Error(`server exited early with code ${code}${signal ? ` (signal ${signal})` : ''}. Output:\n${output}`);
+        err.childPid = child.pid;
+        reject(err);
+      };
+      const onError = (err) => {
+        cleanup();
+        err.childPid = child.pid;
+        reject(err);
+      };
+      child.stdout.on('data', check);
+      child.once('exit', onExit);
+      child.once('error', onError);
     });
-  });
+  } catch (err) {
+    await terminateChild();
+    throw err;
+  }
 
   return {
     url: `http://127.0.0.1:${port}`,
     port,
     output: () => output,
     async stop() {
-      if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
-      await exited;
+      await terminateChild();
     }
   };
 }
