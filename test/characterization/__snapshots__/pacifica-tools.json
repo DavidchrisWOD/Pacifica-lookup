@@ -1,0 +1,2837 @@
+{
+  "prices": {
+    "tool": "pacifica_get_prices",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/info/prices"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "BTC",
+                "mark": "100000.5",
+                "mid": "100000",
+                "oracle": "100001.2",
+                "funding": "0.0000125",
+                "next_funding": "0.000011",
+                "open_interest": "1520.37",
+                "volume_24h": "250000000",
+                "yesterday_price": "98000",
+                "timestamp": 1796083200000
+              },
+              {
+                "symbol": "SOL",
+                "mark": "150.25",
+                "mid": "150.2",
+                "oracle": "150.3",
+                "funding": "-0.00001",
+                "next_funding": "-0.000008",
+                "open_interest": "82000",
+                "volume_24h": "41000000",
+                "yesterday_price": "149",
+                "timestamp": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "orderbook": {
+    "tool": "pacifica_get_orderbook",
+    "args": {
+      "symbol": "BTC"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/book",
+        "query": {
+          "symbol": "BTC"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "s": "BTC",
+              "l": [
+                [
+                  {
+                    "p": "99999",
+                    "a": "1.5",
+                    "n": 3
+                  },
+                  {
+                    "p": "99998",
+                    "a": "0.4",
+                    "n": 1
+                  }
+                ],
+                [
+                  {
+                    "p": "100001",
+                    "a": "2",
+                    "n": 4
+                  }
+                ]
+              ],
+              "t": 1796083200000
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "orderbook-agg": {
+    "tool": "pacifica_get_orderbook",
+    "args": {
+      "symbol": "BTC",
+      "agg_level": 2
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/book",
+        "query": {
+          "symbol": "BTC",
+          "agg_level": "2"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "s": "BTC",
+              "l": [
+                [
+                  {
+                    "p": "99999",
+                    "a": "1.5",
+                    "n": 3
+                  },
+                  {
+                    "p": "99998",
+                    "a": "0.4",
+                    "n": 1
+                  }
+                ],
+                [
+                  {
+                    "p": "100001",
+                    "a": "2",
+                    "n": 4
+                  }
+                ]
+              ],
+              "t": 1796083200000
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "recent-trades": {
+    "tool": "pacifica_get_recent_trades",
+    "args": {
+      "symbol": "BTC"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/trades",
+        "query": {
+          "symbol": "BTC"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "event_type": "fulfill_taker",
+                "price": "100000",
+                "amount": "0.01",
+                "side": "open_long",
+                "cause": "normal",
+                "created_at": 1796083260000
+              },
+              {
+                "event_type": "fulfill_taker",
+                "price": "99990",
+                "amount": "0.2",
+                "side": "close_long",
+                "cause": "normal",
+                "created_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "klines": {
+    "tool": "pacifica_get_klines",
+    "args": {
+      "symbol": "BTC",
+      "interval": "1m",
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-01T01:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/kline",
+        "query": {
+          "symbol": "BTC",
+          "interval": "1m",
+          "start_time": "1796083200000",
+          "end_time": "1796086800000"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "t": 1796083200000,
+                "T": 1796083260000,
+                "s": "BTC",
+                "i": "1m",
+                "o": "100000",
+                "c": "100010",
+                "h": "100020",
+                "l": "99990",
+                "v": "12.5",
+                "n": 42
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "klines-ms-start": {
+    "tool": "pacifica_get_klines",
+    "args": {
+      "symbol": "BTC",
+      "interval": "1h",
+      "start_time": 1796083200000,
+      "end_time": 1796086800000
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/kline",
+        "query": {
+          "symbol": "BTC",
+          "interval": "1h",
+          "start_time": "1796083200000",
+          "end_time": "1796086800000"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "t": 1796083200000,
+                "T": 1796083260000,
+                "s": "BTC",
+                "i": "1m",
+                "o": "100000",
+                "c": "100010",
+                "h": "100020",
+                "l": "99990",
+                "v": "12.5",
+                "n": 42
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "mark-klines": {
+    "tool": "pacifica_get_mark_price_klines",
+    "args": {
+      "symbol": "BTC",
+      "interval": "1m",
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-01T01:00:00Z",
+      "limit": 10
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/kline/mark",
+        "query": {
+          "symbol": "BTC",
+          "interval": "1m",
+          "start_time": "1796083200000",
+          "end_time": "1796086800000",
+          "limit": "10"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "t": 1796083200000,
+                "T": 1796083260000,
+                "s": "BTC",
+                "i": "1m",
+                "o": "100001",
+                "c": "100009",
+                "h": "100018",
+                "l": "99992",
+                "v": "0",
+                "n": 0
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "market-info": {
+    "tool": "pacifica_get_market_info",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/info"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "BTC",
+                "tick_size": "1",
+                "min_tick": "0",
+                "max_tick": "1000000",
+                "lot_size": "0.00001",
+                "max_leverage": 50,
+                "isolated_only": false,
+                "min_order_size": "10",
+                "max_order_size": "5000000",
+                "funding_rate": "0.0000125",
+                "next_funding_rate": "0.000011",
+                "created_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "funding-rate-history": {
+    "tool": "pacifica_get_funding_rate_history",
+    "args": {
+      "symbol": "BTC",
+      "limit": 10
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/funding_rate/history",
+        "query": {
+          "symbol": "BTC",
+          "limit": "10"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "oracle_price": "100001",
+                "bid_impact_price": "99990",
+                "ask_impact_price": "100010",
+                "funding_rate": "0.0000125",
+                "next_funding_rate": "0.000011",
+                "created_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "aggregated-funding": {
+    "tool": "pacifica_get_aggregated_funding_rates",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/funding_rate/aggregated"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "BTC",
+                "avg_funding_rate_24h": "0.000012",
+                "annualized": "0.1314"
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "fees": {
+    "tool": "pacifica_get_fees",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/info/fees"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "tiers": [
+                {
+                  "level": 0,
+                  "maker_fee": "0.00015",
+                  "taker_fee": "0.0004"
+                }
+              ]
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "loan-pool": {
+    "tool": "pacifica_get_loan_pool",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/loan_pool"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "USDC",
+                "total_supplied": "1000000",
+                "total_borrowed": "250000",
+                "utilization": "0.25"
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "vaults": {
+    "tool": "pacifica_get_vaults",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/lake/list"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "address": "9HeZ27YAqSLSzMZPiTu79ysbWAb9mxiUnzWjN1aZVuJf",
+                "nickname": "Synthetic Vault",
+                "manager": "GHbCtx6N7Jq2mZLF9VLq7KGKGWZtJDHTDecAQHMoLfLW",
+                "equity": "50000",
+                "share_price": "1.05"
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "vaults-with-address": {
+    "tool": "pacifica_get_vaults",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/lake/list",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "address": "9HeZ27YAqSLSzMZPiTu79ysbWAb9mxiUnzWjN1aZVuJf",
+                "nickname": "Synthetic Vault",
+                "manager": "GHbCtx6N7Jq2mZLF9VLq7KGKGWZtJDHTDecAQHMoLfLW",
+                "equity": "50000",
+                "share_price": "1.05"
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "spot-assets": {
+    "tool": "pacifica_get_spot_assets",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/spot_assets"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "SOL",
+                "decimals": 9,
+                "collateral_enabled": true,
+                "active": true
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "spot-assets-filters": {
+    "tool": "pacifica_get_spot_assets",
+    "args": {
+      "include_inactive": true,
+      "collateral_enabled_only": true
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/spot_assets",
+        "query": {
+          "include_inactive": "true",
+          "collateral_enabled_only": "true"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "SOL",
+                "decimals": 9,
+                "collateral_enabled": true,
+                "active": true
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "bridge-info": {
+    "tool": "pacifica_get_bridge_info",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/spot_assets/bridge/info"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "SOL",
+                "min_deposit": "0.05",
+                "withdraw_fee": "0.01"
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "bridge-info-symbol": {
+    "tool": "pacifica_get_bridge_info",
+    "args": {
+      "symbol": "SOL"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/spot_assets/bridge/parameters/SOL"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "symbol": "SOL",
+              "min_deposit": "0.05",
+              "withdraw_fee": "0.01",
+              "confirmations": 32
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "status-current": {
+    "tool": "pacifica_get_status",
+    "args": {},
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/status/index.json"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "source": "https://status.pacifica.fi/index.json",
+            "format": "json",
+            "truncated": false,
+            "content": {
+              "page": {
+                "name": "Pacifica (synthetic)"
+              },
+              "status": {
+                "indicator": "none",
+                "description": "All Systems Operational"
+              },
+              "components": [
+                {
+                  "name": "API",
+                  "status": "operational"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "status-incidents": {
+    "tool": "pacifica_get_status",
+    "args": {
+      "section": "incidents"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/status/incidents"
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "source": "https://status.pacifica.fi/incidents",
+            "format": "text",
+            "truncated": false,
+            "note": "Plain text extracted from the public status page; verify at the source link.",
+            "content": "Incidents\n No incidents reported (synthetic)."
+          }
+        }
+      ]
+    }
+  },
+  "status-maintenance-unavailable": {
+    "tool": "pacifica_get_status",
+    "args": {
+      "section": "maintenance"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/status/maintenance"
+      }
+    ],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: The status page returned HTTP 404."
+        }
+      ]
+    }
+  },
+  "docs-search": {
+    "tool": "pacifica_search_docs",
+    "args": {
+      "query": "liquidation price maintenance margin"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "query": "liquidation price maintenance margin",
+            "results": [
+              {
+                "title": "Liquidations",
+                "url": "https://docs.pacifica.fi/trading/liquidations",
+                "score": 27,
+                "summary": "How positions are liquidated",
+                "snippet": "Liquidations Synthetic test page. A position is liquidated when account equity falls below the maintenance margin. The liquidation price depends on leverage and the maintenance margin ratio."
+              }
+            ],
+            "index": {
+              "pages_indexed": 3,
+              "built_at": "<NOW_ISO>"
+            },
+            "tip": "Open a result in full with pacifica_read_doc using its url."
+          }
+        }
+      ]
+    }
+  },
+  "docs-search-stopwords-only": {
+    "tool": "pacifica_search_docs",
+    "args": {
+      "query": "the and of"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: Please include at least one meaningful search word."
+        }
+      ]
+    }
+  },
+  "docs-read-path": {
+    "tool": "pacifica_read_doc",
+    "args": {
+      "path_or_url": "/trading/liquidations"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "title": "Liquidations",
+            "url": "https://docs.pacifica.fi/trading/liquidations",
+            "total_chars": 193,
+            "offset": 0,
+            "returned_chars": 193,
+            "truncated": false,
+            "next_offset": null,
+            "content": "# Liquidations\n\nSynthetic test page. A position is liquidated when account equity falls below the maintenance margin. The liquidation price depends on leverage and the maintenance margin ratio."
+          }
+        }
+      ]
+    }
+  },
+  "docs-read-url": {
+    "tool": "pacifica_read_doc",
+    "args": {
+      "path_or_url": "https://docs.pacifica.fi/trading/funding-rates"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "title": "Funding rates",
+            "url": "https://docs.pacifica.fi/trading/funding-rates",
+            "total_chars": 121,
+            "offset": 0,
+            "returned_chars": 121,
+            "truncated": false,
+            "next_offset": null,
+            "content": "# Funding rates\n\nSynthetic test page. Funding is exchanged between longs and shorts every hour based on the funding rate."
+          }
+        }
+      ]
+    }
+  },
+  "docs-read-foreign-host": {
+    "tool": "pacifica_read_doc",
+    "args": {
+      "path_or_url": "https://example.com/trading/liquidations"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: Only docs.pacifica.fi pages can be read with this tool."
+        }
+      ]
+    }
+  },
+  "docs-read-unknown": {
+    "tool": "pacifica_read_doc",
+    "args": {
+      "path_or_url": "/no/such/page"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: That page is not in the docs index. Use pacifica_search_docs to find the right page."
+        }
+      ]
+    }
+  },
+  "convert-time": {
+    "tool": "pacifica_convert_time",
+    "args": {
+      "values": [
+        1796083200000,
+        1796083200,
+        "2026-12-01T12:30:00Z"
+      ]
+    },
+    "requests": [],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "conversions": [
+              {
+                "input": 1796083200000,
+                "epoch_ms": 1796083200000,
+                "epoch_seconds": 1796083200,
+                "iso_utc": "2026-12-01T00:00:00.000Z",
+                "weekday_utc": "Tuesday"
+              },
+              {
+                "input": 1796083200,
+                "epoch_ms": 1796083200000,
+                "epoch_seconds": 1796083200,
+                "iso_utc": "2026-12-01T00:00:00.000Z",
+                "weekday_utc": "Tuesday"
+              },
+              {
+                "input": "2026-12-01T12:30:00Z",
+                "epoch_ms": 1796128200000,
+                "epoch_seconds": 1796128200,
+                "iso_utc": "2026-12-01T12:30:00.000Z",
+                "weekday_utc": "Tuesday"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "convert-time-invalid": {
+    "tool": "pacifica_convert_time",
+    "args": {
+      "values": [
+        "not a time"
+      ]
+    },
+    "requests": [],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "conversions": [
+              {
+                "input": "not a time",
+                "error": "Could not parse this value."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "account": {
+    "tool": "pacifica_get_account",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "balance": "1000",
+              "fee_level": 0,
+              "account_equity": "1012.5",
+              "available_to_spend": "900",
+              "available_to_withdraw": "850",
+              "pending_balance": "0",
+              "total_margin_used": "112.5",
+              "cross_mmr": "0.01",
+              "positions_count": 1,
+              "orders_count": 2,
+              "stop_orders_count": 1,
+              "updated_at": 1796083200000
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "account-full": {
+    "tool": "pacifica_get_account",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "full": true
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+          "full": "true"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "balance": "1000",
+              "fee_level": 0,
+              "account_equity": "1012.5",
+              "available_to_spend": "900",
+              "available_to_withdraw": "850",
+              "pending_balance": "0",
+              "total_margin_used": "112.5",
+              "cross_mmr": "0.01",
+              "positions_count": 1,
+              "orders_count": 2,
+              "stop_orders_count": 1,
+              "updated_at": 1796083200000
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "account-evm-mixed-case": {
+    "tool": "pacifica_get_account",
+    "args": {
+      "address": "0xB994AE02CF585A5921A69C1EE0555302369C0A23"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account",
+        "query": {
+          "account": "0xb994ae02cf585a5921a69c1ee0555302369c0a23"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "balance": "1000",
+              "fee_level": 0,
+              "account_equity": "1012.5",
+              "available_to_spend": "900",
+              "available_to_withdraw": "850",
+              "pending_balance": "0",
+              "total_margin_used": "112.5",
+              "cross_mmr": "0.01",
+              "positions_count": 1,
+              "orders_count": 2,
+              "stop_orders_count": 1,
+              "updated_at": 1796083200000
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "account-evm-malformed": {
+    "tool": "pacifica_get_account",
+    "args": {
+      "address": "0x1234"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: \"0x1234\" is not a valid EVM address: a Pacifica EVM (Arbitrum) account is 0x followed by exactly 40 hex characters (42 characters in total). Ask the user to copy it again from their wallet."
+        }
+      ]
+    }
+  },
+  "positions": {
+    "tool": "pacifica_get_positions",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/positions",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "BTC",
+                "side": "bid",
+                "amount": "0.01",
+                "entry_price": "99000",
+                "margin": "0",
+                "funding": "-0.12",
+                "isolated": false,
+                "created_at": 1796083200000,
+                "updated_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "liquidation-prices": {
+    "tool": "pacifica_get_position_liquidation_prices",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "symbol": "BTC",
+      "limit": 5
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/position_liquidation_prices",
+        "query": {
+          "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+          "symbol": "BTC",
+          "limit": "5"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "BTC",
+                "side": "bid",
+                "amount": "0.01",
+                "entry_price": "99000",
+                "liquidation_price": "60000"
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "account-settings": {
+    "tool": "pacifica_get_account_settings",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/settings",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "margin_settings": [],
+              "spot_settings": [],
+              "auto_lend_disabled": false,
+              "use_ltp_for_stop_orders": false
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "account-loan": {
+    "tool": "pacifica_get_account_loan",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/loan",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "borrowed": "0",
+              "pending_interest": "0",
+              "collateral_utilization": "0",
+              "assets": []
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "equity-history": {
+    "tool": "pacifica_get_equity_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "time_range": "7d"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/portfolio",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+          "time_range": "7d"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "account_equity": "1000",
+                "pnl": "0",
+                "timestamp": 1796083200000
+              },
+              {
+                "account_equity": "1012.5",
+                "pnl": "12.5",
+                "timestamp": 1796086800000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "balance-history": {
+    "tool": "pacifica_get_balance_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/balance/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "amount": "-0.04",
+                "balance": "1012.5",
+                "pending_balance": "0",
+                "event_type": "trade",
+                "created_at": 1796090400000
+              },
+              {
+                "amount": "1000",
+                "balance": "1000",
+                "pending_balance": "0",
+                "event_type": "deposit",
+                "created_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "balance-history-full-window": {
+    "tool": "pacifica_get_balance_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "include_trades": true,
+      "limit": 20,
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-02T00:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/balance/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+          "include_trades": "true",
+          "limit": "20"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "amount": "-0.04",
+                "balance": "1012.5",
+                "pending_balance": "0",
+                "event_type": "trade",
+                "created_at": 1796090400000
+              },
+              {
+                "amount": "1000",
+                "balance": "1000",
+                "pending_balance": "0",
+                "event_type": "deposit",
+                "created_at": 1796083200000
+              }
+            ],
+            "pages_fetched": 1,
+            "rows_scanned": 2,
+            "stopped_because": "end_of_data",
+            "date_filter": {
+              "start_time_ms": 1796083200000,
+              "end_time_ms": 1796169600000,
+              "note": "Applied locally after fetching - this endpoint has no server-side date filter."
+            }
+          }
+        }
+      ]
+    }
+  },
+  "trade-history": {
+    "tool": "pacifica_get_trade_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "symbol": "BTC",
+      "limit": 50,
+      "start_time": "2026-12-01T00:00:00Z",
+      "end_time": "2026-12-02T00:00:00Z"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/trades/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+          "symbol": "BTC",
+          "start_time": "1796083200000",
+          "end_time": "1796169600000",
+          "limit": "50"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "history_id": 9001,
+                "order_id": 123456,
+                "symbol": "BTC",
+                "amount": "0.01",
+                "price": "99000",
+                "entry_price": "99000",
+                "fee": "0.04",
+                "pnl": "0",
+                "event_type": "fulfill_taker",
+                "side": "open_long",
+                "cause": "normal",
+                "created_at": 1796086800000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "funding-history": {
+    "tool": "pacifica_get_account_funding_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/funding/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "history_id": 501,
+                "symbol": "BTC",
+                "side": "bid",
+                "amount": "0.01",
+                "payout": "-0.12",
+                "rate": "0.0000125",
+                "created_at": 1796086800000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "deposit-history": {
+    "tool": "pacifica_get_deposit_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/deposit/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "amount": "1000",
+                "transaction_id": "2maCjSkcmQKW2dHpT2CSmFmqYis89BepyMpWdD8dahZ9XZMeW43PKgbe4Th64H7umw8aNFr8mYezqD34mBBL9BJ9",
+                "created_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "withdrawal-history": {
+    "tool": "pacifica_get_withdrawal_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/withdraw/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "pending-withdrawals": {
+    "tool": "pacifica_get_pending_withdrawals",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/withdraw/pending",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "payout-history": {
+    "tool": "pacifica_get_payout_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/payout/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "open-orders": {
+    "tool": "pacifica_get_open_orders",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "order_id": 123457,
+                "symbol": "BTC",
+                "side": "bid",
+                "price": "90000",
+                "initial_amount": "0.01",
+                "filled_amount": "0",
+                "order_type": "limit",
+                "reduce_only": false,
+                "created_at": 1796086800000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "order-history": {
+    "tool": "pacifica_get_order_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "order_id": 123456,
+                "symbol": "BTC",
+                "side": "bid",
+                "order_type": "market",
+                "order_status": "filled",
+                "created_at": 1796086800000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "order-by-id-number": {
+    "tool": "pacifica_get_order_history_by_id",
+    "args": {
+      "order_id": 123456
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/history_by_id",
+        "query": {
+          "order_id": "123456"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "history_id": 1,
+                "order_id": 123456,
+                "symbol": "BTC",
+                "order_type": "market",
+                "event_type": "make",
+                "created_at": 1796086800000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "order-by-id-string": {
+    "tool": "pacifica_get_order_history_by_id",
+    "args": {
+      "order_id": "123456"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/history_by_id",
+        "query": {
+          "order_id": "123456"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "history_id": 1,
+                "order_id": 123456,
+                "symbol": "BTC",
+                "order_type": "market",
+                "event_type": "make",
+                "created_at": 1796086800000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "order-records": {
+    "tool": "pacifica_get_order_history_records",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/history/records",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "kind": "order",
+                "record": {
+                  "order_id": 123456,
+                  "symbol": "BTC",
+                  "order_status": "filled",
+                  "created_at": 1796086800000
+                }
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "twap-open": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "open",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/twap",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "twap-history": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "history",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/twap/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "twap-by-id": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "by_id",
+      "order_id": 77
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/twap/history_by_id",
+        "query": {
+          "order_id": "77"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "twap-by-id-missing-id": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "by_id"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: order_id is required for view=\"by_id\"."
+        }
+      ]
+    }
+  },
+  "twap-records-open": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "records_open",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/twaps",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "records": [],
+              "next_cursor": null,
+              "has_more": false
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "twap-records-history": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "records_history",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/twaps/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "records": [],
+              "next_cursor": null,
+              "has_more": false
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "twap-records-limit-too-high": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "records_open",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "limit": 501
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: limit must be 1-500 for the records views."
+        }
+      ]
+    }
+  },
+  "twap-missing-address": {
+    "tool": "pacifica_get_twap_orders",
+    "args": {
+      "view": "open"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: address is required for this view."
+        }
+      ]
+    }
+  },
+  "strategies-open": {
+    "tool": "pacifica_get_order_strategies",
+    "args": {
+      "view": "open",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/order_strategies",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "strategies-history-typed": {
+    "tool": "pacifica_get_order_strategies",
+    "args": {
+      "view": "history",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "type": "oco",
+      "limit": 10,
+      "offset": 0
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/order_strategies/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+          "type": "oco",
+          "limit": "10",
+          "offset": "0"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "strategy-by-id": {
+    "tool": "pacifica_get_order_strategies",
+    "args": {
+      "view": "by_id",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "strategy_id": "164716c0-cbfb-4fbc-906e-1517bf07b37f"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/order_strategies/164716c0-cbfb-4fbc-906e-1517bf07b37f",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": {
+              "strategy_id": "164716c0-cbfb-4fbc-906e-1517bf07b37f",
+              "type": "oco",
+              "status": "cancelled",
+              "created_at": 1796083200000
+            },
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "strategy-timeline": {
+    "tool": "pacifica_get_order_strategies",
+    "args": {
+      "view": "timeline",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "strategy_id": "164716c0-cbfb-4fbc-906e-1517bf07b37f"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/order_strategies/164716c0-cbfb-4fbc-906e-1517bf07b37f/timeline",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "event": "created",
+                "created_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "strategy-invalid-uuid": {
+    "tool": "pacifica_get_order_strategies",
+    "args": {
+      "view": "by_id",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "strategy_id": "not-a-uuid"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: strategy_id must be a UUID such as 0f8e7c2a-4b1d-4e5f-9a3b-2c1d0e9f8a7b. Get strategy_ids from this tool (view=\"open\" or \"history\") or from TWAP records with identity.kind=\"strategy\"."
+        }
+      ]
+    }
+  },
+  "strategy-missing-id": {
+    "tool": "pacifica_get_order_strategies",
+    "args": {
+      "view": "timeline",
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: strategy_id is required for view=\"timeline\"."
+        }
+      ]
+    }
+  },
+  "spot-balance-history": {
+    "tool": "pacifica_get_spot_balance_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+      "symbol": "SOL"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/spot_balance/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg",
+          "symbol": "SOL"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "symbol": "SOL",
+                "amount": "1",
+                "balance": "1",
+                "event_type": "deposit",
+                "created_at": 1796083200000
+              }
+            ],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "spot-deposit-history": {
+    "tool": "pacifica_get_spot_deposit_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/spot_asset/deposit/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "spot-withdraw-history": {
+    "tool": "pacifica_get_spot_withdraw_history",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/spot_asset/withdraw/history",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null,
+            "next_cursor": null,
+            "has_more": false
+          }
+        }
+      ]
+    }
+  },
+  "spot-withdraw-pending": {
+    "tool": "pacifica_get_spot_withdraw_pending",
+    "args": {
+      "address": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+    },
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/v1/account/spot_asset/withdraw/pending",
+        "query": {
+          "account": "BXMTQvKEaALTnLJeFDkWimXqetH6KiKcLQBDMqJWLbrg"
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "success": true,
+            "data": [],
+            "error": null,
+            "code": null
+          }
+        }
+      ]
+    }
+  },
+  "arb-tx-not-found": {
+    "tool": "pacifica_check_arbitrum_tx",
+    "args": {
+      "tx_hash": "0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573"
+    },
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_chainId",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionByHash",
+          "params": [
+            "0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573"
+          ]
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "network": "Arbitrum One (mainnet)",
+            "chain_id": 42161,
+            "tx_hash": "0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573",
+            "explorer_url": "https://arbiscan.io/tx/0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573",
+            "pacifica_bridge": "0xa549288dd12deda8c209e1bae3752edb6ac900b4",
+            "accepted_token": "USDC 0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+            "verdict": "not_found",
+            "credited_by_pacifica": false,
+            "summary": "No transaction with this hash exists on Arbitrum One (mainnet) (as seen by the RPC).",
+            "what_to_check": [
+              "Hash typed/copied incompletely? It must be 0x + 64 hex characters.",
+              "Sent on a different network (Ethereum, Base, Solana, Arbitrum Nova...)? Only Arbitrum One is supported. A Solana signature is not an Arbitrum hash.",
+              "Just broadcast? Wait a few seconds and look again; if it never shows on Arbiscan the wallet never sent it."
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "arb-tx-pending": {
+    "tool": "pacifica_check_arbitrum_tx",
+    "args": {
+      "tx_hash": "0x498b06729c74a35f512efe7cd14897ac220cd24fff939c3a54601374978d6494"
+    },
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_chainId",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionByHash",
+          "params": [
+            "0x498b06729c74a35f512efe7cd14897ac220cd24fff939c3a54601374978d6494"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0x498b06729c74a35f512efe7cd14897ac220cd24fff939c3a54601374978d6494"
+          ]
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "network": "Arbitrum One (mainnet)",
+            "chain_id": 42161,
+            "tx_hash": "0x498b06729c74a35f512efe7cd14897ac220cd24fff939c3a54601374978d6494",
+            "explorer_url": "https://arbiscan.io/tx/0x498b06729c74a35f512efe7cd14897ac220cd24fff939c3a54601374978d6494",
+            "pacifica_bridge": "0xa549288dd12deda8c209e1bae3752edb6ac900b4",
+            "accepted_token": "USDC 0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+            "from": "0x2181fb5d22c3a0c9d450da75e290e88161ccd702",
+            "to": "0xa549288dd12deda8c209e1bae3752edb6ac900b4",
+            "to_label": "PcfaBridge (Pacifica deposit contract)",
+            "method": "(plain value transfer / no calldata)",
+            "native_value_wei": "0",
+            "verdict": "pending",
+            "credited_by_pacifica": false,
+            "summary": "The transaction was broadcast but is not mined yet (no receipt). Nothing has moved. Ask the user to wait and check again."
+          }
+        }
+      ]
+    }
+  },
+  "arb-tx-reverted": {
+    "tool": "pacifica_check_arbitrum_tx",
+    "args": {
+      "tx_hash": "0x5d90a2cb6ca5e06dedd4f77c50957ec5f11e4ec683fdf370d1a8c3684aa8ea66"
+    },
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_chainId",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionByHash",
+          "params": [
+            "0x5d90a2cb6ca5e06dedd4f77c50957ec5f11e4ec683fdf370d1a8c3684aa8ea66"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0x5d90a2cb6ca5e06dedd4f77c50957ec5f11e4ec683fdf370d1a8c3684aa8ea66"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_blockNumber",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getBlockByNumber",
+          "params": [
+            "0x10",
+            false
+          ]
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "network": "Arbitrum One (mainnet)",
+            "chain_id": 42161,
+            "tx_hash": "0x5d90a2cb6ca5e06dedd4f77c50957ec5f11e4ec683fdf370d1a8c3684aa8ea66",
+            "explorer_url": "https://arbiscan.io/tx/0x5d90a2cb6ca5e06dedd4f77c50957ec5f11e4ec683fdf370d1a8c3684aa8ea66",
+            "pacifica_bridge": "0xa549288dd12deda8c209e1bae3752edb6ac900b4",
+            "accepted_token": "USDC 0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+            "from": "0x2181fb5d22c3a0c9d450da75e290e88161ccd702",
+            "to": "0xa549288dd12deda8c209e1bae3752edb6ac900b4",
+            "to_label": "PcfaBridge (Pacifica deposit contract)",
+            "method": "(plain value transfer / no calldata)",
+            "native_value_wei": "0",
+            "status": "reverted",
+            "block_number": 16,
+            "block_time_utc": "2026-12-01T00:00:00.000Z",
+            "confirmations": 49,
+            "credit_threshold_blocks": 20,
+            "token_transfers": [],
+            "verdict": "failed_onchain",
+            "credited_by_pacifica": false,
+            "summary": "The transaction was mined but REVERTED on-chain. No USDC left the wallet (only the gas fee was spent), and nothing was or will be credited. Common causes: approval missing/too small, balance too low, wrong token, amount below the bridge minimum. Open the Arbiscan link for the revert reason.",
+            "next_step": "The user can fix the cause and send a new deposit through the Pacifica app. Nothing to recover."
+          }
+        }
+      ]
+    }
+  },
+  "arb-tx-direct-transfer": {
+    "tool": "pacifica_check_arbitrum_tx",
+    "args": {
+      "tx_hash": "0x708d913177d920c1d2f356ed1004eabec8097591d2ef95ae1714a83f5f2f4f71",
+      "expected_account": "0xb994ae02cf585a5921a69c1ee0555302369c0a23"
+    },
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_chainId",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionByHash",
+          "params": [
+            "0x708d913177d920c1d2f356ed1004eabec8097591d2ef95ae1714a83f5f2f4f71"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0x708d913177d920c1d2f356ed1004eabec8097591d2ef95ae1714a83f5f2f4f71"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_blockNumber",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getBlockByNumber",
+          "params": [
+            "0x10",
+            false
+          ]
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "network": "Arbitrum One (mainnet)",
+            "chain_id": 42161,
+            "tx_hash": "0x708d913177d920c1d2f356ed1004eabec8097591d2ef95ae1714a83f5f2f4f71",
+            "explorer_url": "https://arbiscan.io/tx/0x708d913177d920c1d2f356ed1004eabec8097591d2ef95ae1714a83f5f2f4f71",
+            "pacifica_bridge": "0xa549288dd12deda8c209e1bae3752edb6ac900b4",
+            "accepted_token": "USDC 0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+            "from": "0x2181fb5d22c3a0c9d450da75e290e88161ccd702",
+            "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+            "to_label": "USDC token contract",
+            "method": "transfer(address to, uint256 amount)",
+            "native_value_wei": "0",
+            "status": "success",
+            "block_number": 16,
+            "block_time_utc": "2026-12-01T00:00:00.000Z",
+            "confirmations": 49,
+            "credit_threshold_blocks": 20,
+            "token_transfers": [
+              {
+                "token": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+                "token_label": "USDC (the token Pacifica accepts)",
+                "from": "0x2181fb5d22c3a0c9d450da75e290e88161ccd702",
+                "to": "0xa549288dd12deda8c209e1bae3752edb6ac900b4",
+                "amount": "50",
+                "to_is_pacifica_bridge": true
+              }
+            ],
+            "decoded_amount": "50",
+            "verdict": "direct_transfer_to_bridge",
+            "credited_by_pacifica": false,
+            "summary": "The user sent 50 of USDC (the token Pacifica accepts) straight to the bridge address with a plain token transfer, not through the Pacifica deposit flow. Pacifica does NOT credit direct ERC-20 transfers to the bridge.",
+            "next_step": "Do not promise recovery. Escalate to Pacifica with the Arbiscan link, the sender wallet and the amount; only Pacifica can say whether anything can be done."
+          }
+        }
+      ]
+    }
+  },
+  "arb-tx-wrong-chain-id": {
+    "tool": "pacifica_check_arbitrum_tx",
+    "args": {
+      "tx_hash": "0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573",
+      "network": "testnet"
+    },
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/arbitrum-sepolia",
+        "rpc": {
+          "method": "eth_chainId",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-sepolia",
+        "rpc": {
+          "method": "eth_getTransactionByHash",
+          "params": [
+            "0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-sepolia",
+        "rpc": {
+          "method": "eth_getTransactionReceipt",
+          "params": [
+            "0x173c6495fb1801a7c89e2dd05635db79be6d7ab1e7ff16fcfefdc3d59cf34573"
+          ]
+        }
+      }
+    ],
+    "outcome": {
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error: The configured RPC for Arbitrum Sepolia (testnet) answered with chain id 42161, expected 421614. Ask the operator to fix ARBITRUM_RPC_URL / ARBITRUM_SEPOLIA_RPC_URL."
+        }
+      ]
+    }
+  },
+  "arb-wallet-balances": {
+    "tool": "pacifica_get_arbitrum_wallet_balances",
+    "args": {
+      "address": "0x2181fb5d22c3a0c9d450da75e290e88161ccd702"
+    },
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_chainId",
+          "params": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_getBalance",
+          "params": [
+            "0x2181fb5d22c3a0c9d450da75e290e88161ccd702",
+            "latest"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+              "data": "0x70a082310000000000000000000000002181fb5d22c3a0c9d450da75e290e88161ccd702"
+            },
+            "latest"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+              "data": "0xdd62ed3e0000000000000000000000002181fb5d22c3a0c9d450da75e290e88161ccd702000000000000000000000000a549288dd12deda8c209e1bae3752edb6ac900b4"
+            },
+            "latest"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/arbitrum-one",
+        "rpc": {
+          "method": "eth_call",
+          "params": [
+            {
+              "to": "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8",
+              "data": "0x70a082310000000000000000000000002181fb5d22c3a0c9d450da75e290e88161ccd702"
+            },
+            "latest"
+          ]
+        }
+      }
+    ],
+    "outcome": {
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "json": {
+            "network": "Arbitrum One (mainnet)",
+            "chain_id": 42161,
+            "wallet": "0x2181fb5d22c3a0c9d450da75e290e88161ccd702",
+            "explorer_url": "https://arbiscan.io/address/0x2181fb5d22c3a0c9d450da75e290e88161ccd702",
+            "eth_for_gas": "1",
+            "accepted_token": {
+              "symbol": "USDC",
+              "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+              "balance": "25"
+            },
+            "other_tokens_seen": [
+              {
+                "token": "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8",
+                "label": "USDC.e (bridged USDC)",
+                "balance": "25",
+                "accepted_by_pacifica": false
+              }
+            ],
+            "allowance_to_pacifica_bridge": "25",
+            "notes": [
+              "Only native USDC on Arbitrum One (mainnet) can be deposited. Bridged USDC.e, USDT, ETH and other tokens/networks are not credited.",
+              "The minimum deposit is 10 USDC. The deposit needs an ERC-20 approval for the bridge first (allowance_to_pacifica_bridge) and a little ETH for gas.",
+              "This shows the wallet only. It says nothing about the Pacifica account balance: use pacifica_get_account for that."
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
